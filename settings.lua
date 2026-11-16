@@ -4,6 +4,13 @@ local W = _addon.Widgets;
 
 local MAX_ANTISPAM = 300;
 
+-- Two columns for the whole options page: every label starts at LABEL_X, every
+-- control at CONTROL_X. Labels therefore read as one left-aligned column instead
+-- of a ragged right-aligned edge.
+local LABEL_X = 14;
+local CONTROL_X = 190;
+local LABEL_WIDTH = CONTROL_X - LABEL_X;
+
 local IMG_LOGO = "Interface\\AddOns\\CChatNotifier\\img\\logo";
 local IMG_LOGO_OFF = "Interface\\AddOns\\CChatNotifier\\img\\logoo";
 
@@ -101,9 +108,20 @@ function _addon:SetupSettings()
         end
     end
 
-    if CChatNotifier_settings.antiSpamWindow == nil then
-        CChatNotifier_settings.antiSpamWindow = DEFAULTSETTINGS.antiSpamWindow;
+    -- A saved value can still be "", a string left over from 1.x, or a stale
+    -- float. Anything that is not a number makes the throttle silently disappear,
+    -- so it is normalized to a whole number inside the allowed range.
+    local window = tonumber(CChatNotifier_settings.antiSpamWindow);
+    if window == nil then
+        window = DEFAULTSETTINGS.antiSpamWindow;
     end
+    window = math.floor(window);
+    if window < 0 then
+        window = 0;
+    elseif window > MAX_ANTISPAM then
+        window = MAX_ANTISPAM;
+    end
+    CChatNotifier_settings.antiSpamWindow = window;
 
     self:SetLocale(CChatNotifier_settings.language);
 
@@ -140,19 +158,36 @@ end
 -- Option values
 ----------------------------------------------------------------------------------------------------------------
 
+--- Display name for one chat window. The client reports "" for a tab the player
+-- never renamed, and reports nothing at all while the frames are still being
+-- created, so a localized "Chat <n>" is used instead of a bare number.
+local function ChatFrameLabel(index, name)
+    if type(name) == "string" and name ~= "" then
+        return name;
+    end
+    local frame = _G["ChatFrame" .. index];
+    if frame and type(frame.name) == "string" and frame.name ~= "" then
+        return frame.name;
+    end
+    return string.format(L["CHATFRAME_FMT"], index);
+end
+
 local function ChatFrameOptions()
     local options = {};
     local count = _G.NUM_CHAT_WINDOWS or 10;
 
     for index = 1, count do
         local name, _, _, _, _, _, shown, _, docked = ChatWindowInfo(index);
-        if name and name ~= "" and (shown or docked) then
-            table.insert(options, { value = index, text = name });
+        local frame = _G["ChatFrame" .. index];
+        -- Window 1 is always offered: right after login it can report neither
+        -- shown nor docked, and the picker then used to fall back to "1".
+        if frame and (index == 1 or shown or docked) then
+            table.insert(options, { value = index, text = ChatFrameLabel(index, name) });
         end
     end
 
     if #options == 0 then
-        table.insert(options, { value = 1, text = _G.ChatFrame1 and _G.ChatFrame1.name or "1" });
+        table.insert(options, { value = 1, text = string.format(L["CHATFRAME_FMT"], 1) });
     end
     return options;
 end
@@ -173,6 +208,57 @@ local function SoundOptions()
         table.insert(options, { value = choice.key, text = L[choice.label] });
     end
     return options;
+end
+
+----------------------------------------------------------------------------------------------------------------
+-- Language switching
+----------------------------------------------------------------------------------------------------------------
+
+--- Resolve a stored language setting to the locale code it activates.
+-- "auto" follows the client, exactly as SetLocale does at load time.
+local function ResolveLocale(code)
+    if code == nil or code == "auto" or code == "" then
+        return GetLocale();
+    end
+    return code;
+end
+
+--- Offer a reload when the picked language is not the one on screen.
+-- The picker value is already saved, so declining only postpones the switch:
+-- the next login starts in the new language either way.
+-- @return true when the setting differs from the live locale
+local function PromptReload(language)
+    if ResolveLocale(language) == _addon:GetLocaleCode() then
+        return false;
+    end
+
+    local dialogs = _G.StaticPopupDialogs;
+    local show = _G.StaticPopup_Show;
+
+    -- Registered lazily: the popup table belongs to Blizzard and may not exist
+    -- yet when this file loads on a client that builds it later.
+    if dialogs and show then
+        dialogs["CCHATNOTIFIER_RELOAD"] = {
+            text = L["MSG_RELOAD_PROMPT"],
+            button1 = L["BTN_RELOAD"],
+            button2 = L["BTN_LATER"],
+            OnAccept = function()
+                if _G.ReloadUI then
+                    _G.ReloadUI();
+                end
+            end,
+            timeout = 0,
+            whileDead = true,
+            hideOnEscape = true,
+            preferredIndex = 3,
+        };
+        if pcall(show, "CCHATNOTIFIER_RELOAD") then
+            return true;
+        end
+    end
+
+    print(L["MSG_RELOAD_REQUIRED"]);
+    return true;
 end
 
 ----------------------------------------------------------------------------------------------------------------
@@ -265,6 +351,40 @@ end
 -- Options page
 ----------------------------------------------------------------------------------------------------------------
 
+--- Redraw the parts of the options page that depend on live client state.
+-- The chat window list is not complete while addons load, so the picker is
+-- refreshed at PLAYER_LOGIN and every time the page is shown.
+function _addon:RefreshOptionsWidgets()
+    -- Re-print the stored value: the field is built before the saved variables
+    -- are final on a first install, and an empty box reads as "no default".
+    local antiSpam = self.antiSpamEdit;
+    if antiSpam and not antiSpam:HasFocus() then
+        antiSpam:SetText(tostring(CChatNotifier_settings.antiSpamWindow));
+    end
+
+    local picker = self.chatFramePicker;
+    if not picker then
+        return;
+    end
+
+    local options = ChatFrameOptions();
+    local current = CChatNotifier_settings.chatFrame;
+    local valid = false;
+    for _, option in ipairs(options) do
+        if option.value == current then
+            valid = true;
+            break;
+        end
+    end
+
+    if not valid and options[1] then
+        CChatNotifier_settings.chatFrame = options[1].value;
+    end
+
+    picker:SetOptions(ChatFrameOptions);
+    picker:SetValue(CChatNotifier_settings.chatFrame);
+end
+
 --- Build the options page and register it as a Settings subcategory.
 function _addon:BuildOptionsPanel()
     if self.optionsPanel then
@@ -277,6 +397,12 @@ function _addon:BuildOptionsPanel()
     local panel = CreateFrame("Frame", "CChatNotifierOptionsPanel", UIParent);
     panel:SetSize(600, 520);
     self.optionsPanel = panel;
+
+    -- Chat window names are only reliable once the client finished building the
+    -- chat frames, so the dependent rows are rebuilt whenever the page appears.
+    panel:SetScript("OnShow", function()
+        _addon:RefreshOptionsWidgets();
+    end);
 
     local scroll = CreateFrame("ScrollFrame", nil, panel);
     scroll:SetPoint("TOPLEFT", panel, "TOPLEFT", 0, -4);
@@ -317,17 +443,17 @@ function _addon:BuildOptionsPanel()
 
     -- General
     local generalHeading = W.Heading(content, L["SETTINGS_HEAD_GENERAL"]);
-    generalHeading:SetPoint("TOPLEFT", content, "TOPLEFT", 10, y);
+    generalHeading:SetPoint("TOPLEFT", content, "TOPLEFT", LABEL_X, y);
     y = y - 28;
 
-    local languagePicker = W.Picker(content, L["SETTINGS_LANGUAGE"], 200);
+    local languagePicker = W.Picker(content, L["SETTINGS_LANGUAGE"], 200, LABEL_WIDTH);
     languagePicker:SetOptions(LanguageOptions);
     languagePicker:SetValue(settings.language);
     languagePicker:SetOnSelect(function(value)
         settings.language = value;
-        print(L["MSG_RELOAD_REQUIRED"]);
+        PromptReload(value);
     end);
-    Place(languagePicker, 22, 190);
+    Place(languagePicker, 22, CONTROL_X);
 
     local activeBox = W.Checkbox(content, L["SETTINGS_ACTIVE"]);
     activeBox:SetChecked(settings.isActive and true or false);
@@ -338,43 +464,52 @@ function _addon:BuildOptionsPanel()
     W.SetTooltip(activeBox, L["SETTINGS_ACTIVE_TT"]);
     Place(activeBox, 18, 12);
 
-    local chatFramePicker = W.Picker(content, L["SETTINGS_CHATFRAME"], 200);
+    local chatFramePicker = W.Picker(content, L["SETTINGS_CHATFRAME"], 200, LABEL_WIDTH);
     chatFramePicker:SetOptions(ChatFrameOptions);
     chatFramePicker:SetValue(settings.chatFrame);
     chatFramePicker:SetOnSelect(function(value)
         settings.chatFrame = value;
     end);
-    Place(chatFramePicker, 22, 190);
+    Place(chatFramePicker, 22, CONTROL_X);
+    self.chatFramePicker = chatFramePicker;
 
-    local soundPicker = W.Picker(content, L["SETTINGS_SOUNDID"], 200);
+    local soundPicker = W.Picker(content, L["SETTINGS_SOUNDID"], 200, LABEL_WIDTH);
     soundPicker:SetOptions(SoundOptions);
     soundPicker:SetValue(settings.soundId);
     soundPicker:SetOnSelect(function(value)
         settings.soundId = value;
         _addon:PlayNotificationSound(value);
     end);
-    Place(soundPicker, 22, 190);
+    Place(soundPicker, 22, CONTROL_X);
 
-    local antiSpamRow = CreateFrame("Frame", nil, content);
-    antiSpamRow:SetSize(340, 22);
-    local antiSpamLabel = W.Text(antiSpamRow, L["SETTINGS_ANTISPAM"], "GameFontHighlight");
-    antiSpamLabel:SetPoint("LEFT", 0, 0);
+    -- Label sits in the label column, the field in the control column, so this
+    -- row lines up with the pickers above it.
+    local antiSpamLabel = W.Text(content, L["SETTINGS_ANTISPAM"], "GameFontHighlight");
+    antiSpamLabel:SetPoint("TOPLEFT", content, "TOPLEFT", LABEL_X, y - 4);
+    antiSpamLabel:SetWidth(LABEL_WIDTH - 6);
+    antiSpamLabel:SetJustifyH("LEFT");
 
-    local antiSpam = W.EditBox(antiSpamRow, 60, 22);
+    local antiSpam = W.EditBox(content, 60, 22);
     antiSpam:SetNumeric(true);
-    antiSpam:SetPoint("LEFT", antiSpamLabel, "RIGHT", 6, 0);
-    antiSpam:SetText(tostring(settings.antiSpamWindow or 0));
+    antiSpam:SetPoint("TOPLEFT", content, "TOPLEFT", CONTROL_X, y);
+    antiSpam:SetText(tostring(settings.antiSpamWindow));
     antiSpam:SetScript("OnEnterPressed", function(self)
         self:ClearFocus();
     end);
     antiSpam:SetScript("OnEditFocusLost", function(self)
-        local value = tonumber(self:GetText()) or 0;
+        local value = tonumber(self:GetText());
+        if value == nil then
+            -- Empty field: keep what was stored instead of silently disabling
+            -- the throttle. 0 is the documented way to turn it off.
+            value = settings.antiSpamWindow;
+        end
         value = math.max(0, math.min(MAX_ANTISPAM, math.floor(value)));
         settings.antiSpamWindow = value;
         self:SetText(tostring(value));
     end);
     W.SetTooltip(antiSpam, L["SETTINGS_ANTISPAM_TT"]);
-    Place(antiSpamRow, 22);
+    self.antiSpamEdit = antiSpam;
+    y = y - 22 - 8;
 
     local showMinimap = W.Checkbox(content, L["SETTINGS_MINIMAP"]);
     showMinimap:SetChecked(settings.showMinimapButton and true or false);
@@ -400,7 +535,7 @@ function _addon:BuildOptionsPanel()
 
     -- Search syntax help
     local searchHeading = W.Heading(content, L["SETTINGS_HEAD_SEARCH"]);
-    searchHeading:SetPoint("TOPLEFT", content, "TOPLEFT", 10, y);
+    searchHeading:SetPoint("TOPLEFT", content, "TOPLEFT", LABEL_X, y);
     y = y - 28;
 
     -- Width first, text second: a font string measures its wrapped height only once
@@ -414,7 +549,7 @@ function _addon:BuildOptionsPanel()
 
     -- Notification format
     local formatHeading = W.Heading(content, L["SETTINGS_HEAD_FORMAT"]);
-    formatHeading:SetPoint("TOPLEFT", content, "TOPLEFT", 10, y);
+    formatHeading:SetPoint("TOPLEFT", content, "TOPLEFT", LABEL_X, y);
     y = y - 28;
 
     local formatHelp = W.Text(content, nil, "GameFontHighlightSmall");

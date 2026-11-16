@@ -21,6 +21,7 @@ L["SETTINGS_ACTIVE"] = "Monitoring enabled";
 L["SETTINGS_ACTIVE_TT"] = "Turn keyword monitoring on or off.";
 L["SETTINGS_CHATFRAME"] = "Notification chat frame:";
 L["SETTINGS_CHATFRAME_TT"] = "Chat frame (tab) the notifications are printed into.";
+L["CHATFRAME_FMT"] = "Chat %d";
 L["SETTINGS_SOUNDID"] = "Notification sound:";
 L["SETTINGS_SOUNDID_TT"] = "Sound played when a keyword was found.";
 L["SETTINGS_ANTISPAM"] = "Anti-spam window (seconds):";
@@ -90,6 +91,9 @@ L["UI_MMB_OPEN"] = "Open " .. _addonName;
 
 L["MSG_ENTRY_ADDED"] = "Added: %s";
 L["MSG_RELOAD_REQUIRED"] = "Language changed. Type /reload to apply it.";
+L["MSG_RELOAD_PROMPT"] = "The addon language was changed. Reload the UI now to apply it?|n|nChoose \"Later\" to keep playing; the new language is used from the next login.";
+L["BTN_RELOAD"] = "Reload UI";
+L["BTN_LATER"] = "Later";
 L["MSG_LIST_EMPTY"] = "No searches yet. Type one above and press Add.";
 L["MSG_HELP"] = "/ccn opens the keyword list, /ccn config opens the options.";
 L["MSG_SETTINGS_UNAVAILABLE"] = "The game settings panel is not ready yet. Try again once the UI has loaded.";

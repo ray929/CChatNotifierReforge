@@ -470,6 +470,10 @@ function handlers.PLAYER_LOGIN()
     if not _addon.categoryParent then
         _addon:RegisterSettingsCategories();
     end
+    -- The chat frames exist by now, so the window picker can show real tab names.
+    if _addon.RefreshOptionsWidgets then
+        _addon:RefreshOptionsWidgets();
+    end
 end
 
 function handlers.CHAT_MSG_SAY(text, from)

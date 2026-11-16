@@ -21,6 +21,7 @@ L["SETTINGS_ACTIVE"] = "開啟監視";
 L["SETTINGS_ACTIVE_TT"] = "總開關，關閉後不再監視聊天。";
 L["SETTINGS_CHATFRAME"] = "通知聊天視窗：";
 L["SETTINGS_CHATFRAME_TT"] = "通知要輸出到哪個聊天分頁。";
+L["CHATFRAME_FMT"] = "視窗 %d";
 L["SETTINGS_SOUNDID"] = "通知音效：";
 L["SETTINGS_SOUNDID_TT"] = "比對到關鍵字時播放的音效。";
 L["SETTINGS_ANTISPAM"] = "防洗頻間隔（秒）：";
@@ -90,6 +91,9 @@ L["UI_MMB_OPEN"] = "開啟 " .. _addonName;
 
 L["MSG_ENTRY_ADDED"] = "已新增：%s";
 L["MSG_RELOAD_REQUIRED"] = "語言已變更，輸入 /reload 重新載入介面後生效。";
+L["MSG_RELOAD_PROMPT"] = "插件語言已改成其他語言。現在重新載入介面套用嗎？|n|n選「稍後」可以繼續遊戲，新語言會在下次登入時生效。";
+L["BTN_RELOAD"] = "重新載入";
+L["BTN_LATER"] = "稍後";
 L["MSG_LIST_EMPTY"] = "還沒有搜尋，在上面的輸入框輸入後點「新增」。";
 L["MSG_HELP"] = "/ccn 開啟關鍵字清單，/ccn config 開啟選項。";
 L["MSG_SETTINGS_UNAVAILABLE"] = "遊戲設定面板還沒就緒，等介面載入完成後再試。";

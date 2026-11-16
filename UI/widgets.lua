@@ -291,14 +291,23 @@ end
 -- @param parent Parent frame
 -- @param labelText Text shown left of the button
 -- @param width Width of the button part
-function W.Picker(parent, labelText, width)
+-- @param labelWidth When given, the label occupies a fixed column of that width
+--        and is left aligned, so a stack of pickers lines up into a table instead
+--        of a ragged right-aligned edge. Without it the label hugs the button.
+function W.Picker(parent, labelText, width, labelWidth)
     local picker = CreateFrame("Button", nil, parent, "BackdropTemplate");
     picker:SetSize(width or 140, 22);
 
     picker.label = picker:CreateFontString(nil, "OVERLAY", "GameFontHighlight");
-    picker.label:SetPoint("RIGHT", picker, "LEFT", -6, 0);
-    picker.label:SetJustifyH("RIGHT");
     picker.label:SetText(labelText or "");
+    if labelWidth and labelWidth > 0 then
+        picker.label:SetPoint("LEFT", picker, "LEFT", -labelWidth, 0);
+        picker.label:SetWidth(labelWidth - 6);
+        picker.label:SetJustifyH("LEFT");
+    else
+        picker.label:SetPoint("RIGHT", picker, "LEFT", -6, 0);
+        picker.label:SetJustifyH("RIGHT");
+    end
 
     picker.valueText = picker:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall");
     picker.valueText:SetPoint("LEFT", 8, 0);
@@ -339,6 +348,12 @@ function W.Picker(parent, labelText, width)
 
     function picker:SetOnSelect(fn)
         self.onSelect = fn;
+    end
+
+    --- Redraw the current value from the current option list. Needed where the
+    -- list depends on client state that is not ready while addons load.
+    function picker:Refresh()
+        UpdateText();
     end
 
     picker:SetScript("OnClick", function(self)
