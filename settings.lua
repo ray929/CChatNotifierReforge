@@ -184,24 +184,52 @@ function _addon:BuildOptionsPanel()
         return;
     end
 
+    -- The settings window is shorter than this panel's content, and a Settings
+    -- canvas does not scroll on its own, so everything below lives in a scroll
+    -- child and the canvas itself only ever fills the visible area.
     local panel = CreateFrame("Frame", "CChatNotifierOptionsPanel", UIParent);
-    panel:SetSize(600, 700);
+    panel:SetSize(600, 520);
     self.optionsPanel = panel;
+
+    local scroll = CreateFrame("ScrollFrame", nil, panel);
+    scroll:SetPoint("TOPLEFT", panel, "TOPLEFT", 0, -4);
+    scroll:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -4, 4);
+    scroll:EnableMouseWheel(true);
+    self.optionsScroll = scroll;
+
+    local content = CreateFrame("Frame", nil, scroll);
+    content:SetWidth(560);
+    scroll:SetScrollChild(content);
+
+    local function ScrollBy(delta)
+        local range = scroll:GetVerticalScrollRange() or 0;
+        local value = (scroll:GetVerticalScroll() or 0) - delta * 40;
+        if value < 0 then
+            value = 0;
+        elseif value > range then
+            value = range;
+        end
+        scroll:SetVerticalScroll(value);
+    end
+
+    scroll:SetScript("OnMouseWheel", function(_, delta)
+        ScrollBy(delta);
+    end);
 
     local settings = CChatNotifier_settings;
     local y = -10;
 
     local function Place(frame, height, indent)
-        frame:SetPoint("TOPLEFT", panel, "TOPLEFT", indent or 10, y);
+        frame:SetPoint("TOPLEFT", content, "TOPLEFT", indent or 10, y);
         y = y - (height or 22) - 8;
     end
 
     -- General
-    local generalHeading = W.Heading(panel, L["SETTINGS_HEAD_GENERAL"]);
-    generalHeading:SetPoint("TOPLEFT", panel, "TOPLEFT", 10, y);
+    local generalHeading = W.Heading(content, L["SETTINGS_HEAD_GENERAL"]);
+    generalHeading:SetPoint("TOPLEFT", content, "TOPLEFT", 10, y);
     y = y - 28;
 
-    local languagePicker = W.Picker(panel, L["SETTINGS_LANGUAGE"], 200);
+    local languagePicker = W.Picker(content, L["SETTINGS_LANGUAGE"], 200);
     languagePicker:SetOptions(LanguageOptions);
     languagePicker:SetValue(settings.language);
     languagePicker:SetOnSelect(function(value)
@@ -210,7 +238,7 @@ function _addon:BuildOptionsPanel()
     end);
     Place(languagePicker, 22, 190);
 
-    local activeBox = W.Checkbox(panel, L["SETTINGS_ACTIVE"]);
+    local activeBox = W.Checkbox(content, L["SETTINGS_ACTIVE"]);
     activeBox:SetChecked(settings.isActive and true or false);
     activeBox:Refresh();
     activeBox:SetScript("OnClick", function(self)
@@ -219,7 +247,7 @@ function _addon:BuildOptionsPanel()
     W.SetTooltip(activeBox, L["SETTINGS_ACTIVE_TT"]);
     Place(activeBox, 18, 12);
 
-    local chatFramePicker = W.Picker(panel, L["SETTINGS_CHATFRAME"], 200);
+    local chatFramePicker = W.Picker(content, L["SETTINGS_CHATFRAME"], 200);
     chatFramePicker:SetOptions(ChatFrameOptions);
     chatFramePicker:SetValue(settings.chatFrame);
     chatFramePicker:SetOnSelect(function(value)
@@ -227,7 +255,7 @@ function _addon:BuildOptionsPanel()
     end);
     Place(chatFramePicker, 22, 190);
 
-    local soundPicker = W.Picker(panel, L["SETTINGS_SOUNDID"], 200);
+    local soundPicker = W.Picker(content, L["SETTINGS_SOUNDID"], 200);
     soundPicker:SetOptions(SoundOptions);
     soundPicker:SetValue(settings.soundId);
     soundPicker:SetOnSelect(function(value)
@@ -238,7 +266,7 @@ function _addon:BuildOptionsPanel()
     end);
     Place(soundPicker, 22, 190);
 
-    local antiSpamRow = CreateFrame("Frame", nil, panel);
+    local antiSpamRow = CreateFrame("Frame", nil, content);
     antiSpamRow:SetSize(340, 22);
     local antiSpamLabel = W.Text(antiSpamRow, L["SETTINGS_ANTISPAM"], "GameFontHighlight");
     antiSpamLabel:SetPoint("LEFT", 0, 0);
@@ -259,7 +287,7 @@ function _addon:BuildOptionsPanel()
     W.SetTooltip(antiSpam, L["SETTINGS_ANTISPAM_TT"]);
     Place(antiSpamRow, 22);
 
-    local showMinimap = W.Checkbox(panel, L["SETTINGS_MINIMAP"]);
+    local showMinimap = W.Checkbox(content, L["SETTINGS_MINIMAP"]);
     showMinimap:SetChecked(settings.showMinimapButton and true or false);
     showMinimap:Refresh();
     showMinimap:SetScript("OnClick", function(self)
@@ -270,7 +298,7 @@ function _addon:BuildOptionsPanel()
     W.SetTooltip(showMinimap, L["SETTINGS_MINIMAP_TT"]);
     Place(showMinimap, 18, 12);
 
-    local snapMinimap = W.Checkbox(panel, L["SETTINGS_SNAP_MINIMAP"]);
+    local snapMinimap = W.Checkbox(content, L["SETTINGS_SNAP_MINIMAP"]);
     snapMinimap:SetChecked(settings.snapToMinimap and true or false);
     snapMinimap:Refresh();
     snapMinimap:SetScript("OnClick", function(self)
@@ -282,38 +310,38 @@ function _addon:BuildOptionsPanel()
     Place(snapMinimap, 18, 12);
 
     -- Search syntax help
-    local searchHeading = W.Heading(panel, L["SETTINGS_HEAD_SEARCH"]);
-    searchHeading:SetPoint("TOPLEFT", panel, "TOPLEFT", 10, y);
+    local searchHeading = W.Heading(content, L["SETTINGS_HEAD_SEARCH"]);
+    searchHeading:SetPoint("TOPLEFT", content, "TOPLEFT", 10, y);
     y = y - 28;
 
     -- Width first, text second: a font string measures its wrapped height only once
     -- its width is known, and the layout below depends on that height.
-    local searchHelp = W.Text(panel, nil, "GameFontHighlightSmall");
-    searchHelp:SetPoint("TOPLEFT", panel, "TOPLEFT", 14, y);
+    local searchHelp = W.Text(content, nil, "GameFontHighlightSmall");
+    searchHelp:SetPoint("TOPLEFT", content, "TOPLEFT", 14, y);
     searchHelp:SetWidth(560);
     searchHelp:SetJustifyH("LEFT");
     searchHelp:SetText(L["SETTINGS_SEARCH_DESC"]);
     y = y - math.max(searchHelp:GetStringHeight() or 0, 60) - 14;
 
     -- Notification format
-    local formatHeading = W.Heading(panel, L["SETTINGS_HEAD_FORMAT"]);
-    formatHeading:SetPoint("TOPLEFT", panel, "TOPLEFT", 10, y);
+    local formatHeading = W.Heading(content, L["SETTINGS_HEAD_FORMAT"]);
+    formatHeading:SetPoint("TOPLEFT", content, "TOPLEFT", 10, y);
     y = y - 28;
 
-    local formatHelp = W.Text(panel, nil, "GameFontHighlightSmall");
-    formatHelp:SetPoint("TOPLEFT", panel, "TOPLEFT", 14, y);
+    local formatHelp = W.Text(content, nil, "GameFontHighlightSmall");
+    formatHelp:SetPoint("TOPLEFT", content, "TOPLEFT", 14, y);
     formatHelp:SetWidth(560);
     formatHelp:SetJustifyH("LEFT");
     formatHelp:SetText(L["SETTINGS_FORMAT_DESC"]);
     y = y - math.max(formatHelp:GetStringHeight() or 0, 100) - 12;
 
-    local preview = W.Text(panel, "", "GameFontHighlightSmall");
-    preview:SetPoint("TOPLEFT", panel, "TOPLEFT", 14, y - 16);
+    local preview = W.Text(content, "", "GameFontHighlightSmall");
+    preview:SetPoint("TOPLEFT", content, "TOPLEFT", 14, y - 16);
     preview:SetWidth(560);
     preview:SetJustifyH("LEFT");
     y = y - 40;
 
-    local formatEdit = W.EditBox(panel, 560, 60, true);
+    local formatEdit = W.EditBox(content, 560, 60, true);
     formatEdit:SetText(settings.outputFormat or "");
     Place(formatEdit, 60);
 
@@ -333,8 +361,8 @@ function _addon:BuildOptionsPanel()
         UpdatePreview();
     end);
 
-    local testButton = W.Button(panel, L["SETTINGS_TEST_CHAT"], 130);
-    testButton:SetPoint("TOPLEFT", panel, "TOPLEFT", 14, y);
+    local testButton = W.Button(content, L["SETTINGS_TEST_CHAT"], 130);
+    testButton:SetPoint("TOPLEFT", content, "TOPLEFT", 14, y);
     testButton:SetScript("OnClick", function()
         local previous = settings.outputFormat;
         settings.outputFormat = formatEdit:GetText();
@@ -346,7 +374,7 @@ function _addon:BuildOptionsPanel()
         settings.outputFormat = previous;
     end);
 
-    local resetButton = W.Button(panel, L["SETTINGS_FORMAT_RESET"], 170);
+    local resetButton = W.Button(content, L["SETTINGS_FORMAT_RESET"], 170);
     resetButton:SetPoint("LEFT", testButton, "RIGHT", 10, 0);
     resetButton:SetScript("OnClick", function()
         settings.outputFormat = L["CHAT_NOTIFY_FORMAT"];
@@ -356,7 +384,8 @@ function _addon:BuildOptionsPanel()
 
     y = y - 34;
 
-    panel:SetHeight(math.abs(y) + 20);
+    content:SetHeight(math.abs(y) + 20);
+    scroll:SetVerticalScroll(0);
 
     UpdatePreview();
     self.panelFormatEdit = formatEdit;
