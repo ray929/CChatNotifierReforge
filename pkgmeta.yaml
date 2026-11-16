@@ -1,0 +1,18 @@
+# CurseForge 直接从这个 GitHub 仓库拉取打包，读的就是本文件。
+#
+# 仓库名是 CChatNotifierReforge，而游戏里加载的目录必须是 CChatNotifier，两者不一致。
+# 包内顶层目录名在这里显式指定，不依赖打包器是按仓库名还是按 TOC 文件名去猜。
+package-as: CChatNotifier
+
+# 没有第三方库依赖，不需要生成 nolib 包。
+enable-nolib-creation: no
+
+# 打包器会把仓库里所有未被忽略的文件塞进 zip，开发资料要逐个挡掉。
+# 新增任何非运行时文件时，记得往这里补一条。
+ignore:
+  - .gitignore
+  - pkgmeta.yaml
+  - README.md
+
+# 刻意不启用 enable-toc-creation：TOC 里的 ## Interface 是手写的多值
+# （120105, 16001），自动生成会把它覆盖成单一值，Forever 客户端就认不到了。
