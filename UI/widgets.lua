@@ -62,17 +62,13 @@ function W.Button(parent, text, width, height)
     button.text:SetPoint("CENTER", 0, 0);
     button.text:SetText(text or "");
 
+    -- Border highlight only: tooltips are attached from outside with W.SetTooltip,
+    -- which installs its own OnEnter.
     button:SetScript("OnEnter", function(self)
         self:SetBackdropBorderColor(1, 0.82, 0, 1);
-        if self.tooltip then
-            GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-            GameTooltip:SetText(self.tooltip, 1, 1, 1, 1, true);
-            GameTooltip:Show();
-        end
     end);
     button:SetScript("OnLeave", function(self)
         self:SetBackdropBorderColor(0.35, 0.35, 0.35, 1);
-        GameTooltip:Hide();
     end);
     button:SetScript("OnMouseDown", function(self)
         self.text:SetPoint("CENTER", 1, -1);
