@@ -8,11 +8,10 @@ L["ERR_NOTIFY_FORMAT_MISSING"] = "通知格式为空。请到设置里恢复默�
 
 L["SOUND_NO_SOUND"] = "- 无声音 -";
 L["SOUND_TELL"] = "密语提示音";
-L["SOUND_FOGHORN"] = "雾角";
-L["SOUND_DWARF"] = "矮人惨叫";
-L["SOUND_ARROW_HIT"] = "箭矢命中";
-L["SOUND_ARROW_HIT2"] = "箭矢命中 2";
-L["SOUND_AXE_CRIT"] = "斧暴击";
+L["SOUND_INVITE"] = "组队邀请";
+L["SOUND_RAID"] = "团队警告";
+L["SOUND_READY"] = "准备确认";
+L["SOUND_QUEST"] = "任务完成";
 
 L["SETTINGS_HEAD_GENERAL"] = "常规";
 L["SETTINGS_LANGUAGE"] = "语言：";

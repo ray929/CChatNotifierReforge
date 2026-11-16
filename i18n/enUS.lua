@@ -8,11 +8,10 @@ L["ERR_NOTIFY_FORMAT_MISSING"] = "No notification format set. Open the settings 
 
 L["SOUND_NO_SOUND"] = "- No sound -";
 L["SOUND_TELL"] = "Whisper";
-L["SOUND_FOGHORN"] = "Fog horn";
-L["SOUND_DWARF"] = "Dwarf scream";
-L["SOUND_ARROW_HIT"] = "Arrow hit";
-L["SOUND_ARROW_HIT2"] = "Arrow hit 2";
-L["SOUND_AXE_CRIT"] = "Axe crit";
+L["SOUND_INVITE"] = "Group invite";
+L["SOUND_RAID"] = "Raid warning";
+L["SOUND_READY"] = "Ready check";
+L["SOUND_QUEST"] = "Quest complete";
 
 L["SETTINGS_HEAD_GENERAL"] = "General";
 L["SETTINGS_LANGUAGE"] = "Language:";

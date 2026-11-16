@@ -11,28 +11,15 @@ local IMG_LOGO_OFF = "Interface\\AddOns\\CChatNotifier\\img\\logoo";
 -- as the enUS default, so it needs no separate entry.
 local DEFAULT_FORMAT_LOCALES = { "enUS", "zhCN", "zhTW" };
 
-local SOUND_TELL = "Sound/Interface/iTellMessage.ogg";
-local SOUND_FOGHORN = "Sound/Doodad/LightHouseFogHorn.ogg";
-local SOUND_DWARF = "Sound/Character/Dwarf/DwarfMale/DwarfMaleDeathA.ogg";
-local SOUND_ARROW_HIT = "Sound/Item/Weapons/Bow/ArrowHitC.ogg";
-local SOUND_ARROW_HIT2 = "Sound/Item/Weapons/Bow/ArrowHitA.ogg";
-local SOUND_AXE_CRIT = "Sound/Item/Weapons/Axe2H/m2haxehitmetalweaponcrit.ogg";
-
-local SOUND_ORDER = {
-    "",
-    SOUND_TELL,
-    SOUND_FOGHORN,
-    SOUND_DWARF,
-    SOUND_ARROW_HIT,
-    SOUND_ARROW_HIT2,
-    SOUND_AXE_CRIT,
-};
+-- Blizzard's sound files cannot be played by path since 8.2.0, so a sound is stored
+-- as a short key and resolved to a SOUNDKIT entry by the addon (see main.lua).
+local DEFAULT_SOUND = "tell";
 
 local DEFAULTSETTINGS = {
     firstStart = true,
     isActive = true,
     chatFrame = 1,
-    soundId = SOUND_TELL,
+    soundId = DEFAULT_SOUND,
     showMinimapButton = true,
     snapToMinimap = true,
     outputFormat = "",              -- filled from the active locale
@@ -65,16 +52,6 @@ local function ChatWindowInfo(index)
         return _G.GetChatWindowInfo(index);
     end
     return nil;
-end
-
-local function SoundLabel(id)
-    if id == SOUND_TELL then return L["SOUND_TELL"] end
-    if id == SOUND_FOGHORN then return L["SOUND_FOGHORN"] end
-    if id == SOUND_DWARF then return L["SOUND_DWARF"] end
-    if id == SOUND_ARROW_HIT then return L["SOUND_ARROW_HIT"] end
-    if id == SOUND_ARROW_HIT2 then return L["SOUND_ARROW_HIT2"] end
-    if id == SOUND_AXE_CRIT then return L["SOUND_AXE_CRIT"] end
-    return id;
 end
 
 ----------------------------------------------------------------------------------------------------------------
@@ -130,6 +107,14 @@ function _addon:SetupSettings()
 
     self:SetLocale(CChatNotifier_settings.language);
 
+    -- 1.x stored a Blizzard sound path here, and those stopped playing in 8.2.0.
+    -- Anything that is neither an empty choice nor a known key falls back to the
+    -- default instead of leaving the picker pointing at nothing.
+    local sound = CChatNotifier_settings.soundId;
+    if sound ~= "" and self:GetSoundChoice(sound) == nil then
+        CChatNotifier_settings.soundId = DEFAULT_SOUND;
+    end
+
     -- A saved format that still equals a shipped default has never been edited, so
     -- it follows the active locale instead of freezing the language it was born in.
     -- Anything else is the player's own text and is left alone.
@@ -183,9 +168,9 @@ local function LanguageOptions()
 end
 
 local function SoundOptions()
-    local options = {};
-    for _, id in ipairs(SOUND_ORDER) do
-        table.insert(options, { value = id, text = (id == "") and L["SOUND_NO_SOUND"] or SoundLabel(id) });
+    local options = { { value = "", text = L["SOUND_NO_SOUND"] } };
+    for _, choice in ipairs(_addon.soundChoices) do
+        table.insert(options, { value = choice.key, text = L[choice.label] });
     end
     return options;
 end
@@ -366,9 +351,7 @@ function _addon:BuildOptionsPanel()
     soundPicker:SetValue(settings.soundId);
     soundPicker:SetOnSelect(function(value)
         settings.soundId = value;
-        if value ~= "" then
-            pcall(PlaySoundFile, value, "Master");
-        end
+        _addon:PlayNotificationSound(value);
     end);
     Place(soundPicker, 22, 190);
 

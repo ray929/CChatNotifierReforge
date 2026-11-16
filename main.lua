@@ -6,12 +6,71 @@ local handlers = {};
 
 local issecretvalue = _G.issecretvalue;
 local FCF_StartAlertFlash = _G.FCF_StartAlertFlash;
+local PlaySound = _G.PlaySound;
 
 local WATCHED_EVENTS = { "CHAT_MSG_SAY", "CHAT_MSG_YELL", "CHAT_MSG_CHANNEL" };
 
 local playerName = nil;
 local notifyTimes = {};          -- player key -> GetTime() of last notification
 local index = { entries = {}, globalBlocks = {} };
+
+----------------------------------------------------------------------------------------------------------------
+-- Notification sounds
+----------------------------------------------------------------------------------------------------------------
+
+--- Blizzard's own sounds cannot be addressed by path any more: PlaySoundFile lost
+-- the path form in 8.2.0 and now takes a FileDataID or a file shipped inside the
+-- addon. PlaySound with a SoundKitID is the supported route, so every choice below
+-- is a SOUNDKIT key. 8960 is READY_CHECK's numeric id, used when a client does not
+-- expose the key.
+local FALLBACK_SOUNDKIT = 8960;
+
+--- Ordered choices. An empty stored key means "stay quiet".
+_addon.soundChoices = {
+    { key = "tell",   kit = "TELL_MESSAGE",           label = "SOUND_TELL" },
+    { key = "invite", kit = "IG_PLAYER_INVITE",       label = "SOUND_INVITE" },
+    { key = "raid",   kit = "RAID_WARNING",           label = "SOUND_RAID" },
+    { key = "ready",  kit = "READY_CHECK",            label = "SOUND_READY" },
+    { key = "quest",  kit = "IG_QUEST_LIST_COMPLETE", label = "SOUND_QUEST" },
+};
+
+--- Look up a sound choice by its stored key.
+function _addon:GetSoundChoice(key)
+    if key == nil then
+        return nil;
+    end
+    for _, choice in ipairs(self.soundChoices) do
+        if choice.key == key then
+            return choice;
+        end
+    end
+    return nil;
+end
+
+--- Play the notification sound. An empty or unknown key stays silent.
+function _addon:PlayNotificationSound(key)
+    if key == nil then
+        key = CChatNotifier_settings.soundId;
+    end
+    if key == nil or key == "" then
+        return false;
+    end
+
+    local choice = self:GetSoundChoice(key);
+    if not choice then
+        return false;
+    end
+
+    local soundkit = _G.SOUNDKIT;
+    local id = (soundkit and soundkit[choice.kit]) or FALLBACK_SOUNDKIT;
+    if not PlaySound then
+        return false;
+    end
+
+    -- Master on purpose, like the original: a finder alert that the effects slider
+    -- can silence is not much of an alert.
+    return (PlaySound(id, "Master") and true) or false;
+end
 
 ----------------------------------------------------------------------------------------------------------------
 -- Helpers
@@ -244,10 +303,7 @@ function _addon:PostNotification(notiMsg, frameIndex)
         chatFrame:AddMessage(notiMsg);
     end
 
-    local soundId = CChatNotifier_settings.soundId;
-    if soundId and soundId ~= "" then
-        pcall(PlaySoundFile, soundId, "Master");
-    end
+    self:PlayNotificationSound();
 
     if FCF_StartAlertFlash then
         pcall(FCF_StartAlertFlash, chatFrame);
