@@ -24,6 +24,21 @@ function W.ApplyBackdrop(frame, r, g, b, a, br, bg, bb)
     frame:SetBackdropBorderColor(br or 0.35, bg or 0.35, bb or 0.35, 1);
 end
 
+--- Resize limits in one call. SetMinResize / SetMaxResize were removed in 10.0 and
+-- replaced by SetResizeBounds; the old pair stays as a fallback for older clients.
+function W.SetResizeBounds(frame, minWidth, minHeight, maxWidth, maxHeight)
+    if frame.SetResizeBounds then
+        frame:SetResizeBounds(minWidth, minHeight, maxWidth, maxHeight);
+    else
+        if frame.SetMinResize then
+            frame:SetMinResize(minWidth, minHeight);
+        end
+        if frame.SetMaxResize then
+            frame:SetMaxResize(maxWidth, maxHeight);
+        end
+    end
+end
+
 function W.Text(parent, text, template)
     local fs = parent:CreateFontString(nil, "OVERLAY", template or "GameFontHighlight");
     if text then

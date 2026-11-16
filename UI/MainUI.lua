@@ -177,8 +177,8 @@ function _addon:InitMainUI()
     frame:EnableMouse(true);
     frame:SetClampedToScreen(true);
     frame:SetResizable(true);
-    frame:SetMinResize(280, MIN_HEIGHT);
-    frame:SetMaxResize(420, MAX_HEIGHT);
+    -- SetMinResize / SetMaxResize were removed in 10.0; SetResizeBounds carries both.
+    W.SetResizeBounds(frame, 280, MIN_HEIGHT, 420, MAX_HEIGHT);
     frame:Hide();
 
     -- Title bar: whole strip is a drag handle
