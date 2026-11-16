@@ -40,15 +40,23 @@ local DEFAULTSETTINGS = {
 -- Small compatibility shims
 ----------------------------------------------------------------------------------------------------------------
 
+--- Version string as shown to the player.
+--
+-- CurseForge substitutes @project-version@ with the tag name, and the tag
+-- convention in this ecosystem is v-prefixed (BigWigs, ElvUI and Details all tag
+-- that way). The prefix is dropped here so the page reads "2.0.0" instead of
+-- "v2.0.0"; the tag itself keeps it.
 local function GetAddonVersion()
     local name = _addonName;
+    local version = "";
+
     if _G.C_AddOns and _G.C_AddOns.GetAddOnMetadata then
-        return _G.C_AddOns.GetAddOnMetadata(name, "Version") or "";
+        version = _G.C_AddOns.GetAddOnMetadata(name, "Version") or "";
+    elseif _G.GetAddOnMetadata then
+        version = _G.GetAddOnMetadata(name, "Version") or "";
     end
-    if _G.GetAddOnMetadata then
-        return _G.GetAddOnMetadata(name, "Version") or "";
-    end
-    return "";
+
+    return (tostring(version):gsub("^[vV]", ""));
 end
 
 local function ChatWindowInfo(index)
