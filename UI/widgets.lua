@@ -177,6 +177,7 @@ function W.EditBox(parent, width, height, multiline)
     edit:SetSize(width or 120, height or 22);
     edit:SetAutoFocus(false);
     edit:SetFontObject("ChatFontNormal");
+    edit:SetTextColor(1, 1, 1, 1);
     edit:SetTextInsets(6, 6, 3, 3);
     edit:SetJustifyH("LEFT");
     edit:SetJustifyV("MIDDLE");
