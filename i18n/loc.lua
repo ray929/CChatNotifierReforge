@@ -1,27 +1,60 @@
 local _addonName, _addon = ...;
-local clientlocale = GetLocale();
-local localStrings = nil;
 
---- Add localization
--- @param locale The local ID
--- @param default If true will be used as the default localization
--- @return Table to add localization strings to
-function _addon:AddLocalization(locale, default)
-	if locale ~= clientlocale and (localStrings ~= nil or not default) then
-		return;
-	end
-	
-	localStrings = setmetatable({}, {__index=function(self, key)
-		rawset(self, key, key);
-		print(_addonName .. ": Missing translation for: " .. key);
-		return key;
-	end});
-	
-	return localStrings;
+-- All locale tables ship in one package and load unconditionally; the active one is
+-- picked at runtime (client locale, or a manual override stored in the saved
+-- variables). That is what makes "change language" a /reload away instead of
+-- requiring a separate download per language.
+
+local localeTables = {};
+local currentCode = "enUS";
+
+local L = setmetatable({}, {
+    __index = function(_, key)
+        local tbl = localeTables[currentCode];
+        local value = tbl and tbl[key];
+        if value == nil then
+            local en = localeTables["enUS"];
+            value = en and en[key];
+        end
+        if value == nil then
+            return key;
+        end
+        return value;
+    end;
+});
+
+--- Register a locale table and return it so the locale file can fill it in.
+-- @param code The locale code, e.g. "enUS", "zhCN", "zhTW"
+-- @return The table to write localized strings into
+function _addon:AddLocalization(code)
+    localeTables[code] = {};
+    return localeTables[code];
 end
 
---- Get localization table
--- @return Table containing localizations
+--- Check whether a locale ships with the addon.
+function _addon:HasLocale(code)
+    return localeTables[code] ~= nil;
+end
+
+--- Select the active locale.
+-- @param code "auto", nil, or a locale code
+-- @return The locale code that actually became active
+function _addon:SetLocale(code)
+    if code == nil or code == "auto" or code == "" then
+        code = GetLocale();
+    end
+    if not localeTables[code] then
+        code = "enUS";
+    end
+    currentCode = code;
+    return currentCode;
+end
+
+function _addon:GetLocaleCode()
+    return currentCode;
+end
+
+--- Localization table. Missing keys fall back to enUS, then to the key itself.
 function _addon:GetLocalization()
-	return localStrings;
+    return L;
 end

@@ -1,19 +1,28 @@
-## Interface: 20501
+## Interface: 120105, 16001
 ## Title: CChatNotifier
-## Author: coolmodi
-## Version: 1.1
-## Notes: Watchs chat and notifies you if it finds words you look for.
-## Notes-deDE: Beobachtet Chat und benachrichtigt dich wenn es gesuchte Wörter findet.
-## SavedVariablesPerCharacter: CChatNotifier_settings, CChatNotifier_data
-
-libs/SettingsCreator.lua
+## Title-zhCN: CChatNotifier
+## Title-zhTW: CChatNotifier
+## Author: coolmodi, reforged by ray929
+## Version: @project-version@
+## Notes: Watches chat and notifies you when it finds a keyword you look for.
+## Notes-zhCN: 监视聊天频道，发现你关注的关键字时提醒你。
+## Notes-zhTW: 監視聊天頻道，發現你關注的關鍵字時提醒你。
+## SavedVariables: CChatNotifier_settings, CChatNotifier_data
+## IconTexture: Interface\AddOns\CChatNotifier\img\logo
+## X-Curse-Project-ID: 1809284
+## X-Original-Addon: https://www.curseforge.com/wow/addons/cchatnotifier
+## X-Original-Source: https://github.com/coolmodi/CChatNotifier
+## X-Original-Author: coolmodi
 
 i18n/loc.lua
 i18n/enUS.lua
-i18n/deDE.lua
+i18n/zhCN.lua
+i18n/zhTW.lua
+
+UI/widgets.lua
 
 main.lua
 settings.lua
+
 UI/MainUI.lua
-UI/MainUI_functions.lua
 UI/minimapButton.lua
