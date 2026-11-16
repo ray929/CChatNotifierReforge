@@ -85,10 +85,6 @@ function W.Button(parent, text, width, height)
         self.text:SetText(value or "");
     end
 
-    function button:SetTooltipText(value)
-        self.tooltip = value;
-    end
-
     return button;
 end
 
@@ -148,10 +144,6 @@ function W.Checkbox(parent, label)
         else
             self.mark:Hide();
         end
-    end
-
-    function box:SetLabelText(value)
-        self.label:SetText(value or "");
     end
 
     return box;
@@ -335,10 +327,6 @@ function W.Picker(parent, labelText, width)
         picker.valueText:SetText(tostring(current or ""));
     end
 
-    function picker:SetLabelText(value)
-        self.label:SetText(value or "");
-    end
-
     function picker:SetOptions(fn)
         self.getOptions = fn;
         UpdateText();
@@ -355,10 +343,6 @@ function W.Picker(parent, labelText, width)
 
     function picker:SetOnSelect(fn)
         self.onSelect = fn;
-    end
-
-    function picker:Refresh()
-        UpdateText();
     end
 
     picker:SetScript("OnClick", function(self)
@@ -385,10 +369,4 @@ end
 
 function W.Trim(value)
     return (tostring(value or ""):gsub("^%s*(.-)%s*$", "%1"));
-end
-
-function W.ClearTable(tbl)
-    for key in pairs(tbl) do
-        tbl[key] = nil;
-    end
 end
