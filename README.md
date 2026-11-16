@@ -17,7 +17,7 @@ A chat watcher for Retail and WoW: Forever that tells you when a message matches
 
 **Credits**
 
-Built on [CChatNotifier](https://github.com/coolmodi/CChatNotifier) by coolmodi, which is the design this reforge follows. The combined-search and anti-spam ideas come from the community Chinese localization of the original.
+Built on [CChatNotifier](https://github.com/coolmodi/CChatNotifier) by coolmodi, which is the design this reforge follows. The combined-search and anti-spam ideas come from the community Chinese build [CChatNotifier_zhCN](https://gitee.com/kiskadon/CChatNotifier_zhCN).
 
 ## 简体中文
 
@@ -36,7 +36,7 @@ Built on [CChatNotifier](https://github.com/coolmodi/CChatNotifier) by coolmodi,
 
 **致谢**
 
-基于 coolmodi 的 [CChatNotifier](https://github.com/coolmodi/CChatNotifier) 重铸，设计与交互沿用原版。组合搜索与防刷屏的思路来自社区汉化版。
+基于 coolmodi 的 [CChatNotifier](https://github.com/coolmodi/CChatNotifier) 重铸，设计与交互沿用原版。组合搜索与防刷屏的思路来自社区汉化版 [CChatNotifier_zhCN](https://gitee.com/kiskadon/CChatNotifier_zhCN)。
 
 ## 正體中文
 
@@ -55,4 +55,4 @@ Built on [CChatNotifier](https://github.com/coolmodi/CChatNotifier) by coolmodi,
 
 **致謝**
 
-基於 coolmodi 的 [CChatNotifier](https://github.com/coolmodi/CChatNotifier) 重鑄，設計與互動沿用原版。組合搜尋與防洗頻的思路來自社群漢化版。
+基於 coolmodi 的 [CChatNotifier](https://github.com/coolmodi/CChatNotifier) 重鑄，設計與互動沿用原版。組合搜尋與防洗頻的思路來自社群漢化版 [CChatNotifier_zhCN](https://gitee.com/kiskadon/CChatNotifier_zhCN)。
