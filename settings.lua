@@ -546,7 +546,7 @@ function _addon:BuildOptionsPanel()
             _addon:SetActive(value);
         end);
     W.SetTooltip(activeBox, L["SETTINGS_ACTIVE_TT"]);
-    Place(activeBox, 18, 12);
+    Place(activeBox, 26, 12);
     self.activeBox = activeBox;
 
     local chatFramePicker = W.Picker(content, L["SETTINGS_CHATFRAME"], 200, LABEL_WIDTH);
@@ -587,7 +587,7 @@ function _addon:BuildOptionsPanel()
             _addon:AfterSettingsChange();
         end);
     W.SetTooltip(showMinimap, L["SETTINGS_MINIMAP_TT"]);
-    Place(showMinimap, 18, 12);
+    Place(showMinimap, 26, 12);
     self.showMinimapBox = showMinimap;
 
     local snapMinimap = W.Checkbox(content, L["SETTINGS_SNAP_MINIMAP"]);
@@ -600,7 +600,7 @@ function _addon:BuildOptionsPanel()
             _addon:AfterSettingsChange();
         end);
     W.SetTooltip(snapMinimap, L["SETTINGS_SNAP_MINIMAP_TT"]);
-    Place(snapMinimap, 18, 12);
+    Place(snapMinimap, 26, 12);
     self.snapMinimapBox = snapMinimap;
 
     -- Search syntax help

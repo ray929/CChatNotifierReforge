@@ -117,42 +117,35 @@ function W.IconButton(parent, texture, size)
     return button;
 end
 
---- Checkbox drawn by hand: a framed square that gets a gold fill when checked.
+--- Checkbox built on the client's own check button art.
+--
+-- The hand drawn square was 16 px of clickable area with the label outside the
+-- hit rect, so it was easy to miss. UICheckButtonTemplate brings the texture,
+-- the pushed/checked states and the hover highlight from the client (the same
+-- one Syndicator, Auctionator and BugSack use), and the hit rect is widened over
+-- the label so clicking the text toggles the box as well.
 function W.Checkbox(parent, label)
-    local box = CreateFrame("CheckButton", nil, parent, "BackdropTemplate");
-    box:SetSize(16, 16);
+    local box = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate");
+    box:SetSize(26, 26);
 
-    box:SetBackdrop({
-        bgFile = WHITE8X8,
-        edgeFile = TOOLTIP_BORDER,
-        edgeSize = 8,
-        insets = { left = 2, right = 2, top = 2, bottom = 2 },
-    });
-    box:SetBackdropColor(0, 0, 0, 0.8);
-    box:SetBackdropBorderColor(0.4, 0.4, 0.4, 1);
-
-    box.mark = box:CreateTexture(nil, "ARTWORK");
-    box.mark:SetPoint("TOPLEFT", 3, -3);
-    box.mark:SetPoint("BOTTOMRIGHT", -3, 3);
-    box.mark:SetColorTexture(1, 0.82, 0, 1);
-    box.mark:Hide();
-
-    box.label = box:CreateFontString(nil, "OVERLAY", "GameFontHighlight");
-    box.label:SetPoint("LEFT", box, "RIGHT", 6, 0);
+    -- The template ships its label as $parentText, reachable as .Text. Fall back
+    -- to our own FontString if a client ever drops it, so a missing template
+    -- field degrades to a plain label instead of an error.
+    box.label = box.Text;
+    if not box.label then
+        box.label = box:CreateFontString(nil, "OVERLAY", "GameFontHighlight");
+        box.label:SetPoint("LEFT", box, "RIGHT", 4, 0);
+    end
+    box.label:SetFontObject("GameFontHighlight");
+    box.label:SetTextColor(1, 1, 1, 1);
     box.label:SetText(label or "");
 
-    -- CheckButton flips its own state on click; do not invert here or the box
-    -- appears to ignore clicks while the setting silently flips.
-    box:SetScript("OnClick", function(self)
-        self:Refresh();
-    end);
+    -- Negative right inset grows the clickable rect outwards over the label.
+    box:SetHitRectInsets(0, -math.ceil(box.label:GetStringWidth()) - 10, 0, 0);
 
+    -- A CheckButton flips its own state on click and the template redraws its
+    -- textures, so this only exists to keep the call sites unchanged.
     function box:Refresh()
-        if self:GetChecked() then
-            self.mark:Show();
-        else
-            self.mark:Hide();
-        end
     end
 
     return box;
