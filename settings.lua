@@ -534,9 +534,17 @@ function _addon:RegisterSettingsCategories()
     Settings.RegisterAddOnCategory(parent);
     self.categoryParent = parent;
 
+    -- pcall: if a client rejects the subcategory call we still want the parent
+    -- category to survive, and the fallback below to take over.
     if Settings.RegisterCanvasLayoutSubcategory then
-        self.categoryList = Settings.RegisterCanvasLayoutSubcategory(parent, self.listPanel, L["SUB_LIST"]);
-        self.categoryOptions = Settings.RegisterCanvasLayoutSubcategory(parent, self.optionsPanel, L["SUB_OPTIONS"]);
+        local okList, listCategory = pcall(Settings.RegisterCanvasLayoutSubcategory, parent, self.listPanel, L["SUB_LIST"]);
+        if okList then
+            self.categoryList = listCategory;
+        end
+        local okOptions, optionsCategory = pcall(Settings.RegisterCanvasLayoutSubcategory, parent, self.optionsPanel, L["SUB_OPTIONS"]);
+        if okOptions then
+            self.categoryOptions = optionsCategory;
+        end
     end
 
     if not self.categoryList then
