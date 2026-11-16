@@ -210,6 +210,45 @@ local function SoundOptions()
     return options;
 end
 
+-- A picker instead of a free text field: the value is always visible, and a
+-- numeric edit box on this client swallowed the text it was given at build time.
+local ANTISPAM_CHOICES = { 0, 10, 15, 20, 30, 45, 60, 90, 120, 300 };
+
+local function AntiSpamLabel(seconds)
+    if seconds <= 0 then
+        return L["ANTISPAM_OFF"];
+    end
+    return string.format(L["ANTISPAM_SECONDS"], seconds);
+end
+
+local function AntiSpamOptions()
+    local values = {};
+    for _, seconds in ipairs(ANTISPAM_CHOICES) do
+        table.insert(values, seconds);
+    end
+
+    -- A value typed into an earlier build stays selectable rather than being
+    -- rewritten to whatever the nearest choice would be.
+    local stored = tonumber(CChatNotifier_settings.antiSpamWindow) or 0;
+    local found = false;
+    for _, seconds in ipairs(values) do
+        if seconds == stored then
+            found = true;
+            break;
+        end
+    end
+    if not found then
+        table.insert(values, stored);
+        table.sort(values);
+    end
+
+    local options = {};
+    for _, seconds in ipairs(values) do
+        table.insert(options, { value = seconds, text = AntiSpamLabel(seconds) });
+    end
+    return options;
+end
+
 ----------------------------------------------------------------------------------------------------------------
 -- Language switching
 ----------------------------------------------------------------------------------------------------------------
@@ -355,11 +394,12 @@ end
 -- The chat window list is not complete while addons load, so the picker is
 -- refreshed at PLAYER_LOGIN and every time the page is shown.
 function _addon:RefreshOptionsWidgets()
-    -- Re-print the stored value: the field is built before the saved variables
-    -- are final on a first install, and an empty box reads as "no default".
-    local antiSpam = self.antiSpamEdit;
-    if antiSpam and not antiSpam:HasFocus() then
-        antiSpam:SetText(tostring(CChatNotifier_settings.antiSpamWindow));
+    -- Re-read the stored value: the row is built while the saved variables are
+    -- still being normalized on a first install.
+    local antiSpam = self.antiSpamPicker;
+    if antiSpam then
+        antiSpam:SetOptions(AntiSpamOptions);
+        antiSpam:SetValue(CChatNotifier_settings.antiSpamWindow);
     end
 
     local picker = self.chatFramePicker;
@@ -482,34 +522,15 @@ function _addon:BuildOptionsPanel()
     end);
     Place(soundPicker, 22, CONTROL_X);
 
-    -- Label sits in the label column, the field in the control column, so this
-    -- row lines up with the pickers above it.
-    local antiSpamLabel = W.Text(content, L["SETTINGS_ANTISPAM"], "GameFontHighlight");
-    antiSpamLabel:SetPoint("TOPLEFT", content, "TOPLEFT", LABEL_X, y - 4);
-    antiSpamLabel:SetWidth(LABEL_WIDTH - 6);
-    antiSpamLabel:SetJustifyH("LEFT");
-
-    local antiSpam = W.EditBox(content, 60, 22);
-    antiSpam:SetNumeric(true);
-    antiSpam:SetPoint("TOPLEFT", content, "TOPLEFT", CONTROL_X, y);
-    antiSpam:SetText(tostring(settings.antiSpamWindow));
-    antiSpam:SetScript("OnEnterPressed", function(self)
-        self:ClearFocus();
-    end);
-    antiSpam:SetScript("OnEditFocusLost", function(self)
-        local value = tonumber(self:GetText());
-        if value == nil then
-            -- Empty field: keep what was stored instead of silently disabling
-            -- the throttle. 0 is the documented way to turn it off.
-            value = settings.antiSpamWindow;
-        end
-        value = math.max(0, math.min(MAX_ANTISPAM, math.floor(value)));
+    local antiSpamPicker = W.Picker(content, L["SETTINGS_ANTISPAM"], 200, LABEL_WIDTH);
+    antiSpamPicker:SetOptions(AntiSpamOptions);
+    antiSpamPicker:SetValue(settings.antiSpamWindow);
+    antiSpamPicker:SetOnSelect(function(value)
         settings.antiSpamWindow = value;
-        self:SetText(tostring(value));
     end);
-    W.SetTooltip(antiSpam, L["SETTINGS_ANTISPAM_TT"]);
-    self.antiSpamEdit = antiSpam;
-    y = y - 22 - 8;
+    W.SetTooltip(antiSpamPicker, L["SETTINGS_ANTISPAM_TT"]);
+    Place(antiSpamPicker, 22, CONTROL_X);
+    self.antiSpamPicker = antiSpamPicker;
 
     local showMinimap = W.Checkbox(content, L["SETTINGS_MINIMAP"]);
     showMinimap:SetChecked(settings.showMinimapButton and true or false);

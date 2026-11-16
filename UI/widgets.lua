@@ -43,12 +43,25 @@ function W.SetTooltip(frame, text)
     if not text then
         return;
     end
+
+    -- Chain instead of replace: widgets install their own hover scripts (border
+    -- highlight), and dropping those would make a tooltipped widget go dead on
+    -- mouse-over.
+    local previousEnter = frame:GetScript("OnEnter");
+    local previousLeave = frame:GetScript("OnLeave");
+
     frame:SetScript("OnEnter", function(self)
+        if previousEnter then
+            previousEnter(self);
+        end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
         GameTooltip:SetText(text, 1, 1, 1, 1, true);
         GameTooltip:Show();
     end);
-    frame:SetScript("OnLeave", function()
+    frame:SetScript("OnLeave", function(self)
+        if previousLeave then
+            previousLeave(self);
+        end
         GameTooltip:Hide();
     end);
 end
