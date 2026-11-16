@@ -208,7 +208,7 @@ function _addon:BuildOptionsPanel()
         settings.language = value;
         print(L["MSG_RELOAD_REQUIRED"]);
     end);
-    Place(languagePicker, 22, 130);
+    Place(languagePicker, 22, 190);
 
     local activeBox = W.Checkbox(panel, L["SETTINGS_ACTIVE"]);
     activeBox:SetChecked(settings.isActive and true or false);
@@ -225,7 +225,7 @@ function _addon:BuildOptionsPanel()
     chatFramePicker:SetOnSelect(function(value)
         settings.chatFrame = value;
     end);
-    Place(chatFramePicker, 22, 130);
+    Place(chatFramePicker, 22, 190);
 
     local soundPicker = W.Picker(panel, L["SETTINGS_SOUNDID"], 200);
     soundPicker:SetOptions(SoundOptions);
@@ -236,7 +236,7 @@ function _addon:BuildOptionsPanel()
             pcall(PlaySoundFile, value, "Master");
         end
     end);
-    Place(soundPicker, 22, 130);
+    Place(soundPicker, 22, 190);
 
     local antiSpamRow = CreateFrame("Frame", nil, panel);
     antiSpamRow:SetSize(340, 22);

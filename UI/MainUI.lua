@@ -240,7 +240,11 @@ function _addon:InitMainUI()
     local scrollFrame = CreateFrame("ScrollFrame", nil, frame);
     scrollFrame:SetPoint("TOPLEFT", frame, "TOPLEFT", 6 + PADDING, -(TITLE_HEIGHT + 4));
     scrollFrame:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(6 + PADDING), 6 + PADDING);
-    scrollFrame:SetClipsChildren(true);
+    -- Rows are parented straight to the scroll frame and moved by hand, so the
+    -- frame has to clip them itself. The method is only present on newer clients.
+    if scrollFrame.SetClipsChildren then
+        scrollFrame:SetClipsChildren(true);
+    end
     scrollFrame:EnableMouseWheel(true);
     scrollFrame:SetScript("OnMouseWheel", function(_, delta)
         ScrollBy(delta);
