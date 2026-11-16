@@ -7,9 +7,9 @@ local MAX_ANTISPAM = 300;
 local IMG_LOGO = "Interface\\AddOns\\CChatNotifier\\img\\logo";
 local IMG_LOGO_OFF = "Interface\\AddOns\\CChatNotifier\\img\\logoo";
 
--- The 1.1 default format, kept so an upgrade from the old version can be told
--- apart from a hand-edited format.
-local LEGACY_FORMAT = "<<ccaaaa>>[{T}] Found <00ff00>{K}<>! [{S}]<ff66ff>[{P}]<>: <ffffaa>{MS}<00ff00>{MF}<ffffaa>{ME}";
+-- Every shipped default format. The 1.1 English template is byte for byte the same
+-- as the enUS default, so it needs no separate entry.
+local DEFAULT_FORMAT_LOCALES = { "enUS", "zhCN", "zhTW" };
 
 local SOUND_TELL = "Sound/Interface/iTellMessage.ogg";
 local SOUND_FOGHORN = "Sound/Doodad/LightHouseFogHorn.ogg";
@@ -130,16 +130,25 @@ function _addon:SetupSettings()
 
     self:SetLocale(CChatNotifier_settings.language);
 
-    -- Fill in the default format, and re-localize it for people upgrading from 1.x,
-    -- whose saved format is the old English template.
+    -- A saved format that still equals a shipped default has never been edited, so
+    -- it follows the active locale instead of freezing the language it was born in.
+    -- Anything else is the player's own text and is left alone.
     local format = CChatNotifier_settings.outputFormat;
-    if format == nil or format == "" or format == LEGACY_FORMAT then
+    local isDefault = (format == nil or format == "");
+    if not isDefault then
+        for _, code in ipairs(DEFAULT_FORMAT_LOCALES) do
+            if format == self:GetLocalizedValue(code, "CHAT_NOTIFY_FORMAT") then
+                isDefault = true;
+                break;
+            end
+        end
+    end
+
+    if isDefault then
         CChatNotifier_settings.outputFormat = L["CHAT_NOTIFY_FORMAT"];
     end
 
-    if not CChatNotifier_settings.formatLocale then
-        CChatNotifier_settings.formatLocale = self:GetLocaleCode();
-    end
+    CChatNotifier_settings.formatLocale = self:GetLocaleCode();
 end
 
 ----------------------------------------------------------------------------------------------------------------
