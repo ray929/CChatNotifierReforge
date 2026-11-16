@@ -66,29 +66,32 @@ L["SETTINGS_TEST_CHAT"] = "发送测试通知";
 
 L["VICINITY"] = "附近";
 
-L["UI_ADDFORM_TITLE"] = "新建搜索";
-L["UI_ADDFORM_NAME"] = "输入关键字。逗号分隔多个备选，& 表示必须同时包含，- 表示排除：";
+L["SUB_LIST"] = "关键字列表";
+L["SUB_OPTIONS"] = "选项";
+
+L["OVERVIEW_VERSION"] = "版本 %s";
+L["OVERVIEW_DESC"] = "监视说话、呼喊与你加入的自建频道。消息命中某条搜索时，把结果输出到指定的聊天窗口，并可另配提示音。";
+L["OVERVIEW_STATUS_ON"] = "监视状态：已开启";
+L["OVERVIEW_STATUS_OFF"] = "监视状态：已关闭";
+L["OVERVIEW_HINT"] = "左栏这个分类下面还有两页：一页管搜索条目，一页管选项。/ccn 直接打开列表，/ccn config 直接打开选项。";
+
+L["LIST_HEAD"] = "关键字列表";
+L["LIST_DESC"] = "一行一条搜索。逗号分隔备选，& 表示必须同时包含，- 表示排除。完整语法在「选项」页。";
+L["LIST_CLEAR_ALL"] = "清空全部";
+L["LIST_CLEAR_CONFIRM"] = "再点一次确认";
+L["LIST_COUNT"] = "共 %d 条搜索";
+
 L["UI_ADDFORM_ADD_BUTTON"] = "添加";
-L["UI_BACK"] = "返回";
 L["UI_ADDFORM_ERR_NO_INPUT"] = "关键字不能为空。";
 L["UI_ADDFORM_ERR_EXISTS"] = "这条搜索已经存在。";
-
-L["UI_RMALL_TITLE"] = "全部删除";
-L["UI_RMALL_DESC"] = "确定要清空整个列表吗？";
-L["UI_RMALL_REMOVE"] = "删除";
-L["UI_CANCEL"] = "取消";
-
-L["UI_MMB_OPEN"] = "打开 " .. _addonName;
-L["UI_TOOLTIP_ADD"] = "添加一条搜索";
-L["UI_TOOLTIP_DELETE_ALL"] = "删除全部搜索";
-L["UI_TOOLTIP_TOGGLE"] = "开启或关闭监视";
-L["UI_TOOLTIP_SETTINGS"] = "打开设置";
-L["UI_BTN_SETTINGS"] = "设置";
 L["UI_TOOLTIP_REMOVE"] = "删除这条搜索";
 L["UI_TOOLTIP_ROW_TOGGLE"] = "启用或停用这条搜索";
 
+L["UI_MMB_OPEN"] = "打开 " .. _addonName;
+
 L["MSG_ENTRY_ADDED"] = "已添加：%s";
 L["MSG_RELOAD_REQUIRED"] = "语言已修改，输入 /reload 重载界面后生效。";
-L["MSG_LIST_EMPTY"] = "还没有搜索，点加号添加。";
-L["MSG_HELP"] = "/ccn 打开列表，/ccn config 打开设置。";
+L["MSG_LIST_EMPTY"] = "还没有搜索，在上面的输入框里输入后点「添加」。";
+L["MSG_HELP"] = "/ccn 打开关键字列表，/ccn config 打开选项。";
+L["MSG_SETTINGS_UNAVAILABLE"] = "游戏设置面板还没准备好，等界面载入完成后再试。";
 L["MSG_HEADER"] = "|cFF00FF00" .. _addonName .. "|r";

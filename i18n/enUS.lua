@@ -66,29 +66,32 @@ L["SETTINGS_TEST_CHAT"] = "Test notification";
 
 L["VICINITY"] = "vicinity";
 
-L["UI_ADDFORM_TITLE"] = "New search";
-L["UI_ADDFORM_NAME"] = "Enter keyword(s). Comma separates alternatives, & requires all, - excludes:";
+L["SUB_LIST"] = "Keyword list";
+L["SUB_OPTIONS"] = "Options";
+
+L["OVERVIEW_VERSION"] = "Version %s";
+L["OVERVIEW_DESC"] = "Watches say, yell and the custom channels you joined. When a message matches one of your searches it is printed into the chat frame you picked, optionally with a sound.";
+L["OVERVIEW_STATUS_ON"] = "Monitoring: enabled";
+L["OVERVIEW_STATUS_OFF"] = "Monitoring: disabled";
+L["OVERVIEW_HINT"] = "This category has two pages below it in the left column: one holds the searches, the other the options. /ccn opens the searches, /ccn config opens the options.";
+
+L["LIST_HEAD"] = "Keyword list";
+L["LIST_DESC"] = "One line is one search. A comma separates alternatives, & requires every term, - excludes a term. The full syntax is on the Options page.";
+L["LIST_CLEAR_ALL"] = "Delete all";
+L["LIST_CLEAR_CONFIRM"] = "Click again to confirm";
+L["LIST_COUNT"] = "%d search(es)";
+
 L["UI_ADDFORM_ADD_BUTTON"] = "Add";
-L["UI_BACK"] = "Back";
 L["UI_ADDFORM_ERR_NO_INPUT"] = "The keyword field is empty.";
 L["UI_ADDFORM_ERR_EXISTS"] = "This search already exists.";
-
-L["UI_RMALL_TITLE"] = "Delete everything";
-L["UI_RMALL_DESC"] = "Delete all entries from the list?";
-L["UI_RMALL_REMOVE"] = "Delete";
-L["UI_CANCEL"] = "Cancel";
-
-L["UI_MMB_OPEN"] = "Open " .. _addonName;
-L["UI_TOOLTIP_ADD"] = "Add a search";
-L["UI_TOOLTIP_DELETE_ALL"] = "Delete all searches";
-L["UI_TOOLTIP_TOGGLE"] = "Enable or disable monitoring";
-L["UI_TOOLTIP_SETTINGS"] = "Open settings";
-L["UI_BTN_SETTINGS"] = "Setup";
 L["UI_TOOLTIP_REMOVE"] = "Remove this search";
 L["UI_TOOLTIP_ROW_TOGGLE"] = "Enable or disable this search";
 
+L["UI_MMB_OPEN"] = "Open " .. _addonName;
+
 L["MSG_ENTRY_ADDED"] = "Added: %s";
 L["MSG_RELOAD_REQUIRED"] = "Language changed. Type /reload to apply it.";
-L["MSG_LIST_EMPTY"] = "No searches yet, use the plus button.";
-L["MSG_HELP"] = "/ccn opens the list, /ccn config opens the settings.";
+L["MSG_LIST_EMPTY"] = "No searches yet. Type one above and press Add.";
+L["MSG_HELP"] = "/ccn opens the keyword list, /ccn config opens the options.";
+L["MSG_SETTINGS_UNAVAILABLE"] = "The game settings panel is not ready yet. Try again once the UI has loaded.";
 L["MSG_HEADER"] = "|cFF00FF00" .. _addonName .. "|r";

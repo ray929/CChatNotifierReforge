@@ -323,8 +323,8 @@ end
 function _addon:SetActive(state)
     CChatNotifier_settings.isActive = state and true or false;
     UpdateEventRegistration();
-    if self.MainUI_RefreshToggle then
-        self:MainUI_RefreshToggle();
+    if self.RefreshStatus then
+        self:RefreshStatus();
     end
 end
 
@@ -350,14 +350,14 @@ function _addon:AddToList(search)
 
     CChatNotifier_data[search] = { active = true };
     self:RefreshIndex();
-    self:MainUI_UpdateList();
+    self:RefreshListPage();
     return true;
 end
 
 function _addon:RemoveFromList(search)
     CChatNotifier_data[search] = nil;
     self:RefreshIndex();
-    self:MainUI_UpdateList();
+    self:RefreshListPage();
 end
 
 --- Toggle one entry.
@@ -377,7 +377,7 @@ function _addon:ClearList()
         CChatNotifier_data[key] = nil;
     end
     self:RefreshIndex();
-    self:MainUI_UpdateList();
+    self:RefreshListPage();
 end
 
 ----------------------------------------------------------------------------------------------------------------
@@ -392,9 +392,8 @@ function handlers.ADDON_LOADED(addonName)
 
     _addon:SetupSettings();
     _addon:RefreshIndex();
-    _addon:InitMainUI();
     _addon:InitMinimapButton();
-    _addon:BuildOptionsPanel();
+    _addon:BuildSettings();
 
     UpdateEventRegistration();
 
@@ -412,8 +411,8 @@ end
 -- the player is in the world.
 function handlers.PLAYER_LOGIN()
     eventFrame:UnregisterEvent("PLAYER_LOGIN");
-    if not _addon.optionsCategory then
-        _addon:RegisterOptionsCategory();
+    if not _addon.categoryParent then
+        _addon:RegisterSettingsCategories();
     end
 end
 
@@ -444,7 +443,7 @@ SlashCmdList["CCHATNOTIFIER"] = function(arg)
     local command = raw:lower();
 
     if command == "config" or command == "options" then
-        _addon:OpenOptions();
+        _addon:OpenSettings("options");
         return;
     end
 
@@ -465,7 +464,7 @@ SlashCmdList["CCHATNOTIFIER"] = function(arg)
         return;
     end
 
-    _addon:MainUI_OpenList();
+    _addon:OpenSettings("list");
 end
 
 ----------------------------------------------------------------------------------------------------------------

@@ -66,29 +66,32 @@ L["SETTINGS_TEST_CHAT"] = "傳送測試通知";
 
 L["VICINITY"] = "附近";
 
-L["UI_ADDFORM_TITLE"] = "新增搜尋";
-L["UI_ADDFORM_NAME"] = "輸入關鍵字。逗號分隔多個候選，& 表示必須同時包含，- 表示排除：";
+L["SUB_LIST"] = "關鍵字清單";
+L["SUB_OPTIONS"] = "選項";
+
+L["OVERVIEW_VERSION"] = "版本 %s";
+L["OVERVIEW_DESC"] = "監看說話、呼喊與你加入的自訂頻道。訊息命中某筆搜尋時，把結果輸出到指定的聊天視窗，並可另外設定提示音。";
+L["OVERVIEW_STATUS_ON"] = "監看狀態：已開啟";
+L["OVERVIEW_STATUS_OFF"] = "監看狀態：已關閉";
+L["OVERVIEW_HINT"] = "左欄這個分類下面還有兩頁：一頁管理搜尋項目，一頁管理選項。/ccn 直接開啟清單，/ccn config 直接開啟選項。";
+
+L["LIST_HEAD"] = "關鍵字清單";
+L["LIST_DESC"] = "一行一筆搜尋。逗號分隔候選，& 表示必須同時包含，- 表示排除。完整語法在「選項」頁。";
+L["LIST_CLEAR_ALL"] = "全部清除";
+L["LIST_CLEAR_CONFIRM"] = "再點一次確認";
+L["LIST_COUNT"] = "共 %d 筆搜尋";
+
 L["UI_ADDFORM_ADD_BUTTON"] = "新增";
-L["UI_BACK"] = "返回";
 L["UI_ADDFORM_ERR_NO_INPUT"] = "關鍵字不能是空的。";
 L["UI_ADDFORM_ERR_EXISTS"] = "這條搜尋已經存在。";
-
-L["UI_RMALL_TITLE"] = "全部刪除";
-L["UI_RMALL_DESC"] = "確定要清空整個清單嗎？";
-L["UI_RMALL_REMOVE"] = "刪除";
-L["UI_CANCEL"] = "取消";
-
-L["UI_MMB_OPEN"] = "開啟 " .. _addonName;
-L["UI_TOOLTIP_ADD"] = "新增一條搜尋";
-L["UI_TOOLTIP_DELETE_ALL"] = "刪除全部搜尋";
-L["UI_TOOLTIP_TOGGLE"] = "開啟或關閉監視";
-L["UI_TOOLTIP_SETTINGS"] = "開啟設定";
-L["UI_BTN_SETTINGS"] = "設定";
 L["UI_TOOLTIP_REMOVE"] = "刪除這條搜尋";
 L["UI_TOOLTIP_ROW_TOGGLE"] = "啟用或停用這條搜尋";
 
+L["UI_MMB_OPEN"] = "開啟 " .. _addonName;
+
 L["MSG_ENTRY_ADDED"] = "已新增：%s";
 L["MSG_RELOAD_REQUIRED"] = "語言已變更，輸入 /reload 重新載入介面後生效。";
-L["MSG_LIST_EMPTY"] = "還沒有搜尋，點加號新增。";
-L["MSG_HELP"] = "/ccn 開啟清單，/ccn config 開啟設定。";
+L["MSG_LIST_EMPTY"] = "還沒有搜尋，在上面的輸入框輸入後點「新增」。";
+L["MSG_HELP"] = "/ccn 開啟關鍵字清單，/ccn config 開啟選項。";
+L["MSG_SETTINGS_UNAVAILABLE"] = "遊戲設定面板還沒就緒，等介面載入完成後再試。";
 L["MSG_HEADER"] = "|cFF00FF00" .. _addonName .. "|r";

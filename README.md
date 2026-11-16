@@ -13,7 +13,7 @@ A chat watcher for Retail and WoW: Forever that tells you when a message matches
 - Output goes to the chat frame you pick, the tab flashes, and an optional sound plays.
 - Anti-spam window: the same player triggers at most one notification per configured number of seconds.
 - Interface and notifications in English, Simplified Chinese and Traditional Chinese.
-- Minimap button, resizable list window, `/ccn` slash command.
+- Everything lives in the game's Settings under AddOns, as one category with two pages: the keyword list and the options. The minimap button and `/ccn` jump straight to it.
 
 **Credits**
 
@@ -32,7 +32,7 @@ Built on [CChatNotifier](https://github.com/coolmodi/CChatNotifier) by coolmodi,
 - 通知输出到指定聊天窗口，标签闪烁，可选播放提示音。
 - 防刷屏：同一玩家在设定秒数内只提醒一次。
 - 界面与通知支持英、简中、正体中文三种语言。
-- 小地图按钮、可缩放列表窗口、`/ccn` 命令。
+- 界面全部收进「界面 → 插件 → CChatNotifier」，关键字列表与选项是同一分类下的两个子页；小地图按钮与 `/ccn` 直接跳到对应页。
 
 **致谢**
 
@@ -51,7 +51,7 @@ Built on [CChatNotifier](https://github.com/coolmodi/CChatNotifier) by coolmodi,
 - 通知輸出到指定聊天視窗，分頁閃爍，可選擇播放提示音。
 - 防洗頻：同一名玩家在設定秒數內只提醒一次。
 - 介面與通知支援英文、簡體中文、正體中文三種語言。
-- 小地圖按鈕、可縮放清單視窗、`/ccn` 指令。
+- 介面全部收進「介面 → 插件 → CChatNotifier」，關鍵字清單與選項是同一個分類下的兩個子頁；小地圖按鈕與 `/ccn` 直接跳到對應頁。
 
 **致謝**
 

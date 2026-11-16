@@ -83,7 +83,7 @@ function _addon:InitMinimapButton()
     button.icon:SetTexture(IMG_ON);
 
     button:SetScript("OnClick", function()
-        _addon:MainUI_OpenList();
+        _addon:OpenSettings("list");
     end);
 
     button:SetScript("OnEnter", function(self)

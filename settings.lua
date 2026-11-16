@@ -4,6 +4,9 @@ local W = _addon.Widgets;
 
 local MAX_ANTISPAM = 300;
 
+local IMG_LOGO = "Interface\\AddOns\\CChatNotifier\\img\\logo";
+local IMG_LOGO_OFF = "Interface\\AddOns\\CChatNotifier\\img\\logoo";
+
 -- The 1.1 default format, kept so an upgrade from the old version can be told
 -- apart from a hand-edited format.
 local LEGACY_FORMAT = "<<ccaaaa>>[{T}] Found <00ff00>{K}<>! [{S}]<ff66ff>[{P}]<>: <ffffaa>{MS}<00ff00>{MF}<ffffaa>{ME}";
@@ -75,7 +78,7 @@ local function SoundLabel(id)
 end
 
 ----------------------------------------------------------------------------------------------------------------
--- Settings setup
+-- Saved variables
 ----------------------------------------------------------------------------------------------------------------
 
 --- Handle side effects of a changed setting.
@@ -140,7 +143,7 @@ function _addon:SetupSettings()
 end
 
 ----------------------------------------------------------------------------------------------------------------
--- Options panel
+-- Option values
 ----------------------------------------------------------------------------------------------------------------
 
 local function ChatFrameOptions()
@@ -178,13 +181,103 @@ local function SoundOptions()
     return options;
 end
 
---- Build the settings panel and register it as a Settings category.
-function _addon:BuildOptionsPanel()
-    if self.optionsPanel then
+----------------------------------------------------------------------------------------------------------------
+-- Overview page: what the addon category itself shows
+----------------------------------------------------------------------------------------------------------------
+
+--- Update the live status line and logo on the overview page.
+function _addon:RefreshStatus()
+    local panel = self.overviewPanel;
+    if not panel or not panel.statusText then
         return;
     end
 
-    -- The settings window is shorter than this panel's content, and a Settings
+    local active = CChatNotifier_settings and CChatNotifier_settings.isActive;
+    if active then
+        panel.statusText:SetText(L["OVERVIEW_STATUS_ON"]);
+        panel.statusText:SetTextColor(0.3, 1, 0.3);
+    else
+        panel.statusText:SetText(L["OVERVIEW_STATUS_OFF"]);
+        panel.statusText:SetTextColor(1, 0.35, 0.35);
+    end
+
+    if panel.logo then
+        panel.logo:SetTexture(active and IMG_LOGO or IMG_LOGO_OFF);
+    end
+end
+
+--- Build the page shown when the addon category itself is selected.
+function _addon:BuildOverviewPanel()
+    if self.overviewPanel then
+        return self.overviewPanel;
+    end
+
+    local panel = CreateFrame("Frame", "CChatNotifierOverviewPanel", UIParent);
+    panel:SetSize(600, 520);
+    self.overviewPanel = panel;
+
+    local logo = panel:CreateTexture(nil, "ARTWORK");
+    logo:SetSize(48, 48);
+    logo:SetPoint("TOPLEFT", panel, "TOPLEFT", 16, -18);
+    logo:SetTexture(IMG_LOGO);
+    panel.logo = logo;
+
+    local title = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge");
+    title:SetPoint("LEFT", logo, "RIGHT", 14, 12);
+    title:SetText(_addonName);
+    title:SetTextColor(1, 0.82, 0);
+
+    local version = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall");
+    version:SetPoint("LEFT", logo, "RIGHT", 14, -12);
+    version:SetText(string.format(L["OVERVIEW_VERSION"], GetAddonVersion()));
+
+    local desc = W.Text(panel, nil, "GameFontHighlight");
+    desc:SetPoint("TOPLEFT", panel, "TOPLEFT", 16, -84);
+    desc:SetWidth(560);
+    desc:SetJustifyH("LEFT");
+    desc:SetText(L["OVERVIEW_DESC"]);
+
+    local status = W.Text(panel, "", "GameFontNormal");
+    status:SetPoint("TOPLEFT", desc, "BOTTOMLEFT", 0, -18);
+    panel.statusText = status;
+
+    local hint = W.Text(panel, nil, "GameFontHighlightSmall");
+    hint:SetPoint("TOPLEFT", status, "BOTTOMLEFT", 0, -16);
+    hint:SetWidth(560);
+    hint:SetJustifyH("LEFT");
+    hint:SetText(L["OVERVIEW_HINT"]);
+
+    local listButton = W.Button(panel, L["SUB_LIST"], 160, 24);
+    listButton:SetPoint("TOPLEFT", hint, "BOTTOMLEFT", 0, -20);
+    listButton:SetScript("OnClick", function()
+        _addon:OpenSettings("list");
+    end);
+
+    local optionsButton = W.Button(panel, L["SUB_OPTIONS"], 160, 24);
+    optionsButton:SetPoint("LEFT", listButton, "RIGHT", 10, 0);
+    optionsButton:SetScript("OnClick", function()
+        _addon:OpenSettings("options");
+    end);
+
+    panel:SetScript("OnShow", function()
+        _addon:RefreshStatus();
+    end);
+
+    self:RefreshStatus();
+    return panel;
+end
+
+----------------------------------------------------------------------------------------------------------------
+-- Options page
+----------------------------------------------------------------------------------------------------------------
+
+--- Build the options page and register it as a Settings subcategory.
+function _addon:BuildOptionsPanel()
+    if self.optionsPanel then
+        return self.optionsPanel;
+    end
+
+    -- The settings window is shorter than this page's content, and a Settings
     -- canvas does not scroll on its own, so everything below lives in a scroll
     -- child and the canvas itself only ever fills the visible area.
     local panel = CreateFrame("Frame", "CChatNotifierOptionsPanel", UIParent);
@@ -214,6 +307,10 @@ function _addon:BuildOptionsPanel()
 
     scroll:SetScript("OnMouseWheel", function(_, delta)
         ScrollBy(delta);
+    end);
+
+    scroll:SetScript("OnSizeChanged", function(_, width)
+        content:SetWidth(math.max(width, 200));
     end);
 
     local settings = CChatNotifier_settings;
@@ -389,42 +486,108 @@ function _addon:BuildOptionsPanel()
 
     UpdatePreview();
     self.panelFormatEdit = formatEdit;
-
-    self:RegisterOptionsCategory();
+    return panel;
 end
 
---- Register the panel as a Settings category. Safe to call repeatedly: the Settings
--- API can be unavailable while addons load, so it is retried on PLAYER_LOGIN.
--- @return true when the category exists afterwards
-function _addon:RegisterOptionsCategory()
-    if self.optionsCategory then
+----------------------------------------------------------------------------------------------------------------
+-- Category registration
+----------------------------------------------------------------------------------------------------------------
+
+--- Build every page once. Nothing is registered yet; that happens in
+-- RegisterSettingsCategories, which can be retried.
+function _addon:BuildSettings()
+    if self.settingsBuilt then
+        return;
+    end
+    self.settingsBuilt = true;
+
+    self:BuildOverviewPanel();
+    self:BuildListPage();
+    self:BuildOptionsPanel();
+    self:RegisterSettingsCategories();
+end
+
+--- Register the addon as a Settings category with two subcategories.
+--
+-- Safe to call repeatedly: the Settings API can be unavailable while addons load,
+-- so the call is retried on PLAYER_LOGIN. If the client has no subcategory support
+-- the two pages are registered as separate top-level categories instead, so the
+-- settings stay reachable.
+-- @return true when the categories exist afterwards
+function _addon:RegisterSettingsCategories()
+    if self.categoryParent then
         return true;
     end
-    if not self.optionsPanel then
-        return false;
-    end
-    if not (_G.Settings and _G.Settings.RegisterCanvasLayoutCategory) then
+    if not (self.overviewPanel and self.listPanel and self.optionsPanel) then
         return false;
     end
 
-    local category = _G.Settings.RegisterCanvasLayoutCategory(self.optionsPanel, _addonName);
-    _G.Settings.RegisterAddOnCategory(category);
-    self.optionsCategory = category;
+    local Settings = _G.Settings;
+    if not (Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory) then
+        return false;
+    end
+
+    local parent = Settings.RegisterCanvasLayoutCategory(self.overviewPanel, _addonName);
+    if not parent then
+        return false;
+    end
+    Settings.RegisterAddOnCategory(parent);
+    self.categoryParent = parent;
+
+    if Settings.RegisterCanvasLayoutSubcategory then
+        self.categoryList = Settings.RegisterCanvasLayoutSubcategory(parent, self.listPanel, L["SUB_LIST"]);
+        self.categoryOptions = Settings.RegisterCanvasLayoutSubcategory(parent, self.optionsPanel, L["SUB_OPTIONS"]);
+    end
+
+    if not self.categoryList then
+        self.categoryList = Settings.RegisterCanvasLayoutCategory(self.listPanel, _addonName .. " - " .. L["SUB_LIST"]);
+        Settings.RegisterAddOnCategory(self.categoryList);
+    end
+    if not self.categoryOptions then
+        self.categoryOptions = Settings.RegisterCanvasLayoutCategory(self.optionsPanel, _addonName .. " - " .. L["SUB_OPTIONS"]);
+        Settings.RegisterAddOnCategory(self.categoryOptions);
+    end
+
     return true;
 end
 
---- Open the settings category of this addon.
-function _addon:OpenOptions()
-    if not self:RegisterOptionsCategory() then
-        self:PrintError("settings category is unavailable");
+local function CategoryID(category)
+    if not category then
+        return nil;
+    end
+    if category.GetID then
+        local id = category:GetID();
+        if id then
+            return id;
+        end
+    end
+    return category.ID;
+end
+
+--- Open the settings window on one of our pages.
+-- @param which "list", "options", or nil for the keyword list
+function _addon:OpenSettings(which)
+    if not self:RegisterSettingsCategories() then
+        self:PrintError(L["MSG_SETTINGS_UNAVAILABLE"]);
         return;
     end
 
-    if _G.Settings and _G.Settings.OpenToCategory then
-        local id = self.optionsCategory.GetID and self.optionsCategory:GetID() or _addonName;
-        if pcall(_G.Settings.OpenToCategory, id) then
-            return;
-        end
-        pcall(_G.Settings.OpenToCategory, _addonName);
+    local target;
+    if which == "options" then
+        target = self.categoryOptions;
+    elseif which == "list" then
+        target = self.categoryList;
+    else
+        target = self.categoryList or self.categoryParent;
     end
+
+    if not (_G.Settings and _G.Settings.OpenToCategory) then
+        return;
+    end
+
+    local id = CategoryID(target);
+    if id and pcall(_G.Settings.OpenToCategory, id) then
+        return;
+    end
+    pcall(_G.Settings.OpenToCategory, _addonName);
 end

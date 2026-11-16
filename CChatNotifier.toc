@@ -22,7 +22,6 @@ i18n/zhTW.lua
 UI/widgets.lua
 
 main.lua
+UI/ListPage.lua
 settings.lua
-
-UI/MainUI.lua
 UI/minimapButton.lua
