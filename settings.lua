@@ -286,22 +286,26 @@ function _addon:BuildOptionsPanel()
     searchHeading:SetPoint("TOPLEFT", panel, "TOPLEFT", 10, y);
     y = y - 28;
 
-    local searchHelp = W.Text(panel, L["SETTINGS_SEARCH_DESC"], "GameFontHighlightSmall");
+    -- Width first, text second: a font string measures its wrapped height only once
+    -- its width is known, and the layout below depends on that height.
+    local searchHelp = W.Text(panel, nil, "GameFontHighlightSmall");
     searchHelp:SetPoint("TOPLEFT", panel, "TOPLEFT", 14, y);
     searchHelp:SetWidth(560);
     searchHelp:SetJustifyH("LEFT");
-    y = y - (searchHelp:GetStringHeight() or 90) - 14;
+    searchHelp:SetText(L["SETTINGS_SEARCH_DESC"]);
+    y = y - math.max(searchHelp:GetStringHeight() or 0, 60) - 14;
 
     -- Notification format
     local formatHeading = W.Heading(panel, L["SETTINGS_HEAD_FORMAT"]);
     formatHeading:SetPoint("TOPLEFT", panel, "TOPLEFT", 10, y);
     y = y - 28;
 
-    local formatHelp = W.Text(panel, L["SETTINGS_FORMAT_DESC"], "GameFontHighlightSmall");
+    local formatHelp = W.Text(panel, nil, "GameFontHighlightSmall");
     formatHelp:SetPoint("TOPLEFT", panel, "TOPLEFT", 14, y);
     formatHelp:SetWidth(560);
     formatHelp:SetJustifyH("LEFT");
-    y = y - (formatHelp:GetStringHeight() or 150) - 12;
+    formatHelp:SetText(L["SETTINGS_FORMAT_DESC"]);
+    y = y - math.max(formatHelp:GetStringHeight() or 0, 100) - 12;
 
     local preview = W.Text(panel, "", "GameFontHighlightSmall");
     preview:SetPoint("TOPLEFT", panel, "TOPLEFT", 14, y - 16);
