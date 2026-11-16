@@ -390,10 +390,44 @@ end
 -- Options page
 ----------------------------------------------------------------------------------------------------------------
 
+--- Wire a checkbox to a boolean setting.
+--
+-- The target state is derived from the setting instead of being read back with
+-- GetChecked, and the box is redrawn before the side effects run. A CheckButton
+-- flips its own flag on click, so a handler that forgets Refresh() leaves the
+-- gold square lit while the setting underneath already changed.
+-- @param box The checkbox created by W.Checkbox
+-- @param getValue Returns the current value of the setting
+-- @param setValue Stores a new value and applies its side effects
+local function BindCheckbox(box, getValue, setValue)
+    box.getValue = getValue;
+
+    box:SetChecked(getValue() and true or false);
+    box:Refresh();
+
+    box:SetScript("OnClick", function(self)
+        local wanted = not getValue();
+        self:SetChecked(wanted);
+        self:Refresh();
+        setValue(wanted);
+    end);
+end
+
 --- Redraw the parts of the options page that depend on live client state.
 -- The chat window list is not complete while addons load, so the picker is
 -- refreshed at PLAYER_LOGIN and every time the page is shown.
 function _addon:RefreshOptionsWidgets()
+    -- Redraw the hand drawn checkboxes from the settings: the state can change
+    -- while the page is hidden (slash command, minimap button), and a stale mark
+    -- reads as "the switch does not work".
+    local boxes = { self.activeBox, self.showMinimapBox, self.snapMinimapBox };
+    for _, box in ipairs(boxes) do
+        if box and box.getValue then
+            box:SetChecked(box.getValue() and true or false);
+            box:Refresh();
+        end
+    end
+
     -- Re-read the stored value: the row is built while the saved variables are
     -- still being normalized on a first install.
     local antiSpam = self.antiSpamPicker;
@@ -496,13 +530,16 @@ function _addon:BuildOptionsPanel()
     Place(languagePicker, 22, CONTROL_X);
 
     local activeBox = W.Checkbox(content, L["SETTINGS_ACTIVE"]);
-    activeBox:SetChecked(settings.isActive and true or false);
-    activeBox:Refresh();
-    activeBox:SetScript("OnClick", function(self)
-        _addon:SetActive(self:GetChecked() and true or false);
-    end);
+    BindCheckbox(activeBox,
+        function()
+            return CChatNotifier_settings.isActive;
+        end,
+        function(value)
+            _addon:SetActive(value);
+        end);
     W.SetTooltip(activeBox, L["SETTINGS_ACTIVE_TT"]);
     Place(activeBox, 18, 12);
+    self.activeBox = activeBox;
 
     local chatFramePicker = W.Picker(content, L["SETTINGS_CHATFRAME"], 200, LABEL_WIDTH);
     chatFramePicker:SetOptions(ChatFrameOptions);
@@ -533,26 +570,30 @@ function _addon:BuildOptionsPanel()
     self.antiSpamPicker = antiSpamPicker;
 
     local showMinimap = W.Checkbox(content, L["SETTINGS_MINIMAP"]);
-    showMinimap:SetChecked(settings.showMinimapButton and true or false);
-    showMinimap:Refresh();
-    showMinimap:SetScript("OnClick", function(self)
-        settings.showMinimapButton = self:GetChecked() and true or false;
-        self:Refresh();
-        _addon:AfterSettingsChange();
-    end);
+    BindCheckbox(showMinimap,
+        function()
+            return CChatNotifier_settings.showMinimapButton;
+        end,
+        function(value)
+            CChatNotifier_settings.showMinimapButton = value;
+            _addon:AfterSettingsChange();
+        end);
     W.SetTooltip(showMinimap, L["SETTINGS_MINIMAP_TT"]);
     Place(showMinimap, 18, 12);
+    self.showMinimapBox = showMinimap;
 
     local snapMinimap = W.Checkbox(content, L["SETTINGS_SNAP_MINIMAP"]);
-    snapMinimap:SetChecked(settings.snapToMinimap and true or false);
-    snapMinimap:Refresh();
-    snapMinimap:SetScript("OnClick", function(self)
-        settings.snapToMinimap = self:GetChecked() and true or false;
-        self:Refresh();
-        _addon:AfterSettingsChange();
-    end);
+    BindCheckbox(snapMinimap,
+        function()
+            return CChatNotifier_settings.snapToMinimap;
+        end,
+        function(value)
+            CChatNotifier_settings.snapToMinimap = value;
+            _addon:AfterSettingsChange();
+        end);
     W.SetTooltip(snapMinimap, L["SETTINGS_SNAP_MINIMAP_TT"]);
     Place(snapMinimap, 18, 12);
+    self.snapMinimapBox = snapMinimap;
 
     -- Search syntax help
     local searchHeading = W.Heading(content, L["SETTINGS_HEAD_SEARCH"]);
