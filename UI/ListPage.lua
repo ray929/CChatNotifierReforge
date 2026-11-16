@@ -232,11 +232,13 @@ function _addon:BuildListPage()
         content:SetWidth(math.max(width, 100));
     end);
 
+    -- A font string has no frame level of its own: its position in the draw order
+    -- comes from the frame it belongs to plus its draw layer. It is only shown
+    -- while the list is empty, and then no row frame exists to cover it.
     page.emptyText = W.Text(page, L["MSG_LIST_EMPTY"], "GameFontDisableSmall");
     page.emptyText:SetPoint("CENTER", scroll, "CENTER", 0, 0);
     page.emptyText:SetWidth(400);
     page.emptyText:SetJustifyH("CENTER");
-    page.emptyText:SetFrameLevel(scroll:GetFrameLevel() + 5);
     page.emptyText:Hide();
 
     page.countText = W.Text(page, "", "GameFontHighlightSmall");
