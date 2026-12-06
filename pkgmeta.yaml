@@ -15,4 +15,4 @@ ignore:
   - README.md
 
 # 刻意不启用 enable-toc-creation：TOC 里的 ## Interface 是手写的多值
-# （120105, 16001），自动生成会把它覆盖成单一值，Forever 客户端就认不到了。
+# （120107, 16001），自动生成会把它覆盖成单一值，Forever 客户端就认不到了。

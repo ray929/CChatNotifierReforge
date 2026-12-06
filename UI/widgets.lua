@@ -2,7 +2,7 @@ local _addonName, _addon = ...;
 
 -- Deliberately built from plain frames and textures: no ButtonFrameTemplate,
 -- no OptionsButtonTemplate, no UIDropDownMenu, no FauxScrollFrame. Those moved or
--- changed shape between client generations, and both of our targets (retail 12.1.5
+-- changed shape between client generations, and both of our targets (retail 12.1.7
 -- and Forever 1.60.1) are easier to support with things that never changed:
 -- CreateFrame, backdrops, fonts, SetColorTexture.
 
